@@ -132,4 +132,45 @@ md=m;document.getElementById('sp').classList.toggle('on',m=='p');document.getEle
 document.getElementById('rarea').style.display=m=='w'?'block':'none'
 }
 document.getElementById('ifil').onchange=function(e){
-let f=e.target.files[0];if(!f)return;let r=new FileReader();
+let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=ev=>{let i=new Image();i.onload=()=>{let c=document.createElement('canvas'),w=300;c.width=w;c.height=i.height*(w/i.width);c.getContext('2d').drawImage(i,0,0,c.width,c.height);im=c.toDataURL('image/jpeg',.8);document.getElementById('lfil').textContent='Постер загружен'};i.src=ev.target.result};
+r.readAsDataURL(f)
+};
+function add(){
+let t=document.getElementById('itit').value.trim();if(!t)return alert('Введите название');
+db.unshift({id:Date.now(),m:md,t:t,im:im,g:grads[db.length%grads.length],s:md=='w'?sc:null,n:document.getElementById('inot').value.trim()});
+localStorage.setItem('discus_user_db',JSON.stringify(db));
+document.getElementById('itit').value='';document.getElementById('inot').value='';im='';document.getElementById('lfil').textContent='Загрузить постер из галереи';
+tab(md);ren()
+}
+function rate(id){
+let v=prompt('Ваша оценка от 1 до 10:','10');if(!v)return;let n=parseInt(v);if(n>=1&&n<=10){let x=db.find(i=>i.id==id);x.m='w';x.s=n;localStorage.setItem('discus_user_db',JSON.stringify(db));tab('w');ren()}
+}
+function del(id){if(confirm('Удалить?')){db=db.filter(i=>i.id!=id);localStorage.setItem('discus_user_db',JSON.stringify(db));ren()}}
+function ren(){
+let lp=document.getElementById('lp'),lw=document.getElementById('lw'),q=document.getElementById('q').value.toLowerCase(),srt=document.getElementById('srt').value;
+lp.innerHTML='';lw.innerHTML='';
+let allW=db.filter(x=>x.m=='w'),allP=db.filter(x=>x.m=='p');
+document.getElementById('stW').textContent=allW.length;
+document.getElementById('stP').textContent=allP.length;
+document.getElementById('stA').textContent=allW.length?(allW.reduce((a,b)=>a+b.s,0)/allW.length).toFixed(1):'—';
+let p=allP.filter(x=>x.t.toLowerCase().includes(q));
+let w=allW.filter(x=>x.t.toLowerCase().includes(q));
+if(srt=='hi')w.sort((a,b)=>b.s-a.s);
+if(srt=='lo')w.sort((a,b)=>a.s-b.s);
+if(!p.length)lp.innerHTML='<div class="emp">В планах пока пусто — перейдите во вкладку «Добавить»</div>';
+if(!w.length)lw.innerHTML='<div class="emp">В просмотренном пока пусто</div>';
+p.forEach(x=>lp.appendChild(card(x,1)));w.forEach(x=>lw.appendChild(card(x,0)))
+}
+function card(x,isp){
+let d=document.createElement('div');d.className='card'+(!isp&&x.s>=9?' top':'');
+let b=!isp?`<div class="bdg ${x.s>=8?'hi':x.s<=4?'lo':''}">${x.s} / 10</div>`:'';
+let img=x.im?`<img src="${x.im}">`:`<div class="gcov" style="background:${x.g}">${x.t}</div>`;
+let act=own?`<div class="cact">${isp?`<button class="brate" onclick="rate(${x.id})">Оценить</button>`:'<span></span>'}<button class="bdel" onclick="del(${x.id})">Удалить</button></div>`:'';
+d.innerHTML=`<div class="pbox">${img}${b}</div><div class="cinf"><div class="ctit">${x.t}</div>${x.n?`<div class="cnot">${x.n}</div>`:''}${act}</div>`;
+return d
+}
+auth();
+</script>
+</body>
+</html>
+
